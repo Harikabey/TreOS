@@ -1,0 +1,17 @@
+base
+linux
+linux-firmware
+plasma-meta
+sddm
+wayland
+konsole
+networkmanager
+openssh
+syslinux
+efibootmgr
+curl
+wget
+git
+python
+wine
+waydroid

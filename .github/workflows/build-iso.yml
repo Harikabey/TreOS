@@ -1,0 +1,68 @@
+name: Build TreOS ISO
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build ISO in Arch Linux
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build-logs
+          docker pull archlinux:latest 2>&1 | tee build-logs/docker-pull.log
+          docker run --rm --privileged \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            archlinux:latest \
+            bash -euc '
+              pacman -Syu --noconfirm archiso
+              profile=/tmp/treos-profile
+              mkdir -p "$profile"
+              cp -a /usr/share/archiso/configs/releng/. "$profile/"
+              cp /workspace/archiso/profiledef.sh "$profile/profiledef.sh"
+              cp /workspace/archiso/pacman.conf "$profile/pacman.conf"
+              cp /workspace/archiso/packages.x86_64 "$profile/packages.x86_64"
+              install -Dm755 /workspace/tre_launcher.py "$profile/airootfs/usr/local/bin/tre"
+              mkdir -p /workspace/out /tmp/treos-work
+              mkarchiso -v -w /tmp/treos-work -o /workspace/out "$profile"
+              iso=$(find /workspace/out -maxdepth 1 -type f -name "*.iso" -print -quit)
+              test -n "$iso"
+              mv "$iso" /workspace/out/TreOS.iso
+            ' 2>&1 | tee build-logs/build.log
+
+      - name: Show build logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          for log in build-logs/*.log; do
+            if [ -f "$log" ]; then
+              echo "===== $log ====="
+              tail -n 200 "$log"
+            fi
+          done
+
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TreOS-build-logs
+          path: build-logs/
+          if-no-files-found: warn
+
+      - name: Upload TreOS ISO
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TreOS.iso
+          path: out/TreOS.iso
+          if-no-files-found: error
