@@ -1,4 +1,7 @@
 base
+mkinitcpio
+mkinitcpio-archiso
+mkinitcpio-nfs-utils
 linux
 linux-firmware
 plasma-meta

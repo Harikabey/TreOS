@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 iso_name="TreOS"
-iso_label="TREOS_$(date +%Y%m)"
+iso_label="TREOS"
 iso_publisher="TreOS Project"
 iso_application="TreOS Live System"
 iso_version="$(date +%Y.%m.%d)"
