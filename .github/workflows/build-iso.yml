@@ -32,8 +32,7 @@ jobs:
               cp /workspace/archiso/profiledef.sh "$profile/profiledef.sh"
               cp /workspace/archiso/pacman.conf "$profile/pacman.conf"
               cp /workspace/archiso/packages.x86_64 "$profile/packages.x86_64"
-              install -Dm644 /workspace/archiso/airootfs/etc/mkinitcpio.conf.d/archiso.conf \
-                "$profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf"
+              cp -a /workspace/archiso/airootfs/. "$profile/airootfs/"
               install -Dm755 /workspace/tre_launcher.py "$profile/airootfs/usr/local/bin/tre"
               mkdir -p /workspace/out /tmp/treos-work
               mkarchiso -v -w /tmp/treos-work -o /workspace/out "$profile"
