@@ -9,7 +9,6 @@ xorg-server
 xorg-xinit
 sddm
 accountsservice
-xf86-video-vmware
 xf86-video-vesa
 wayland
 konsole
