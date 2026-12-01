@@ -11,3 +11,10 @@ bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 arch="x86_64"
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
+file_permissions=(
+  ["/etc/passwd"]="0:0:644"
+  ["/etc/shadow"]="0:0:400"
+  ["/etc/group"]="0:0:644"
+  ["/home/treos"]="1000:1000:755"
+  ["/home/treos/.bash_profile"]="1000:1000:644"
+)
