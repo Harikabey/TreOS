@@ -5,7 +5,6 @@ mkinitcpio-nfs-utils
 linux
 linux-firmware
 plasma-meta
-plasma-wayland-session
 xorg-server
 xorg-xinit
 sddm
