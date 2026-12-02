@@ -63,7 +63,20 @@ tre /dosyanin/yolu/ornek.tre
 
 Başlatıcı `manifest.json`'u doğrular, arşivden sadece belirtilen uygulama dosyasını
 geçici bir dizine çıkartır ve `exe` için Wine'ı, `apk` için Waydroid'i çağırır.
-Arşiv içindeki yolların arşiv dışına çıkmasına izin verilmez. APK çalıştırmak için
+Arşiv içindeki yolların arşiv dışına çıkmasına izin verilmez. Manifest en fazla
+1 MB, arşivdeki her dosya en fazla 1 GB ve toplam dosya boyutu en fazla 2 GB
+olabilir. Manifest'e isteğe bağlı olarak payload dosyasının SHA-256 değerini
+ekleyebilirsiniz:
+
+```json
+{
+  "type": "exe",
+  "file": "app.exe",
+  "sha256": "<64 karakterlik SHA-256 özeti>"
+}
+```
+
+APK'lar önce Waydroid'e kurulur, ardından başlatılır. APK çalıştırmak için
 Waydroid'in kurulu ve başlatılmış olması gerekir.
 
 ## Depodaki ana dosyalar
