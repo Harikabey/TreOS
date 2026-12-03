@@ -11,6 +11,7 @@ xorg-xinit
 sddm
 accountsservice
 xf86-video-vesa
+xf86-video-vmware
 wayland
 konsole
 networkmanager
@@ -24,3 +25,7 @@ python
 wine
 waydroid
 sudo
+kde-l10n-tr
+plasma-wayland-session
+breeze-gtk
+breeze-icons

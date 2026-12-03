@@ -21,9 +21,13 @@ TreOS, Arch Linux tabanlı bir masaüstü ISO'sudur. ISO, GitHub Actions tarafı
 
 - Taban ve paket kaynakları Arch Linux'un resmi `core` ve `extra` depolarıdır.
 - Masaüstü `plasma-meta`; çekirdek şimdilik Arch Linux'un resmi `linux` paketidir.
-- VMware grafiklerinde Linux çekirdeğinin `vmwgfx` sürücüsü, Xorg'un yerleşik
-  modesetting sürücüsüyle kullanılır. Arch'ın güncel depolarında `xf86-video-vmware`
-  bulunmadığından `xf86-video-vesa` yedek olarak eklenmiştir.
+- Grafik paketleri `xf86-video-vmware`, `xf86-video-vesa`, `xorg-server` ve
+  `xorg-xinit` paketlerini içerir. Arch'ın güncel resmi depolarında
+  `xf86-video-vmware` bulunmayabileceğinden, bu paket ISO derlemesinde çözümlenemezse
+  VMware grafikleri çekirdeğin `vmwgfx` sürücüsü ve Xorg'un modesetting sürücüsüyle
+  kullanılabilir.
+- Masaüstü varsayılan olarak Türkçe dil ayarları ve TreOS'un açık renk KDE temasıyla
+  açılır. Duvar kağıdındaki metalik tire TreOS'un görsel kimliğidir.
 - Wine ve Waydroid paketleri ISO'ya eklenir. Waydroid'in Android ortamını ilk kez
   kullanmadan önce Waydroid'in kendi kurulum/ilklendirme adımları gerekir.
 - Herhangi bir CachyOS deposu veya sunucusu kullanılmaz. `linux-cachyos` ancak

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f7f7"/>
+      <stop offset="0.22" stop-color="#bfc2c5"/>
+      <stop offset="0.52" stop-color="#53575b"/>
+      <stop offset="0.78" stop-color="#85898d"/>
+      <stop offset="1" stop-color="#34383c"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-100%" width="160%" height="300%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="16"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="#f7f7f7"/>
+  <path d="M770 488 L1150 488 L1210 540 L1150 592 L770 592 L710 540 Z"
+        fill="url(#metal)" filter="url(#shadow)"/>
+  <path d="M770 488 L1150 488 L1192 524 L728 524 Z" fill="#ffffff" opacity="0.36"/>
+</svg>

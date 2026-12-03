@@ -1,0 +1,10 @@
+[General]
+ColorScheme=BreezeLight
+Name=TreOS Light
+
+[KDE]
+widgetStyle=Breeze
+singleClick=false
+
+[Icons]
+Theme=breeze
