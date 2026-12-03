@@ -21,11 +21,12 @@ TreOS, Arch Linux tabanlı bir masaüstü ISO'sudur. ISO, GitHub Actions tarafı
 
 - Taban ve paket kaynakları Arch Linux'un resmi `core` ve `extra` depolarıdır.
 - Masaüstü `plasma-meta`; çekirdek şimdilik Arch Linux'un resmi `linux` paketidir.
-- Paket listesinde istenen `xf86-video-vmware`, `kde-l10n-tr` ve
-  `plasma-wayland-session` adları Arch'ın güncel resmi depolarında bulunmadığından
-  pacman bunları çözümlendiremezse ISO derlemesi durur. `xf86-video-vmware`
-  olmadan VMware grafikleri çekirdeğin `vmwgfx` sürücüsü ve Xorg'un modesetting
-  sürücüsüyle kullanılabilir; Xorg ve VESA paketleri de listede tutulur.
+- Arch'ın güncel resmi depolarında `xf86-video-vmware` bulunmadığından VMware
+  grafikleri çekirdeğin `vmwgfx` sürücüsü ve Xorg'un modesetting sürücüsüyle
+  kullanılabilir; `xf86-video-vesa` yedek olarak listelenir. Plasma'nın güncel
+  `plasma-workspace` paketi X11 ve Wayland oturumlarını birlikte sağlar; ayrı
+  `plasma-wayland-session` paketi yoktur. Türkçe locale etkinleştirilir; KDE
+  çevirileri için ayrıca `kde-l10n-tr` paketi resmi depolarda bulunmaz.
 - Masaüstü varsayılan olarak Türkçe dil ayarları ve TreOS'un açık renk KDE temasıyla
   açılır. Duvar kağıdındaki metalik tire TreOS'un görsel kimliğidir.
 - Wine ve Waydroid paketleri ISO'ya eklenir. Waydroid'in Android ortamını ilk kez
