@@ -13,7 +13,6 @@ libpwquality
 accountsservice
 sddm
 xf86-video-vesa
-xf86-video-vmware
 wayland
 konsole
 networkmanager
