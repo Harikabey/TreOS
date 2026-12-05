@@ -9,6 +9,7 @@ plasma-meta
 xorg-server
 xorg-xinit
 sddm
+libpwquality
 accountsservice
 xf86-video-vesa
 wayland
