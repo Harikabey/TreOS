@@ -1,1 +1,0 @@
-treos ALL=(root) NOPASSWD: /usr/local/sbin/treos-set-password ""

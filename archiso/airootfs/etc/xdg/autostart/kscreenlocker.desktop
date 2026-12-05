@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=KDE Screen Locker
-Exec=kscreenlocker_greet --immediate
-OnlyShowIn=KDE;
-X-KDE-autostart-after=panel
