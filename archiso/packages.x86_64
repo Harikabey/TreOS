@@ -8,7 +8,7 @@ linux-firmware
 plasma-meta
 xorg-server
 xorg-xinit
-sddm
+kdialog
 libpwquality
 accountsservice
 xf86-video-vesa

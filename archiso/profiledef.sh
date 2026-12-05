@@ -17,6 +17,9 @@ file_permissions=(
   ["/etc/group"]="0:0:644"
   ["/etc/gshadow"]="0:0:400"
   ["/etc/sudoers.d/10-wheel"]="0:0:440"
+  ["/etc/sudoers.d/20-treos-first-boot"]="0:0:440"
   ["/home/treos"]="1000:1000:755"
   ["/home/treos/.bash_profile"]="1000:1000:644"
+  ["/usr/local/bin/treos-first-boot.sh"]="0:0:755"
+  ["/usr/local/sbin/treos-set-password"]="0:0:755"
 )
