@@ -28,7 +28,9 @@ TreOS, Arch Linux tabanlı bir masaüstü ISO'sudur. ISO, GitHub Actions tarafı
   `plasma-wayland-session` paketi yoktur. Türkçe locale etkinleştirilir; KDE
   çevirileri için ayrıca `kde-l10n-tr` paketi resmi depolarda bulunmaz.
 - Masaüstü varsayılan olarak Türkçe dil ayarları ve TreOS'un açık renk KDE temasıyla
-  açılır. Duvar kağıdındaki metalik tire TreOS'un görsel kimliğidir.
+  açılır; canlı oturum `treos` kullanıcısıyla otomatik giriş yapar. İlk açılış
+  kurulum ekranı gösterilmez. Duvar kağıdındaki metalik tire TreOS'un görsel
+  kimliğidir.
 - Wine ve Waydroid paketleri ISO'ya eklenir. Waydroid'in Android ortamını ilk kez
   kullanmadan önce Waydroid'in kendi kurulum/ilklendirme adımları gerekir.
 - Herhangi bir CachyOS deposu veya sunucusu kullanılmaz. `linux-cachyos` ancak

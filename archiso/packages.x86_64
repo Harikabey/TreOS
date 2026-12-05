@@ -24,6 +24,7 @@ python
 wine
 waydroid
 sudo
+mesa
 plasma-workspace
 breeze-gtk
 breeze-icons
