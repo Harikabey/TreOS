@@ -5,6 +5,7 @@ Name=TreOS Light
 [KDE]
 widgetStyle=Breeze
 singleClick=false
+AnimationDurationFactor=0
 
 [Icons]
 Theme=breeze
