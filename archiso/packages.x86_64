@@ -9,6 +9,9 @@ plasma-meta
 xorg-server
 xorg-xinit
 kdialog
+flatpak
+discover
+packagekit-qt6
 libpwquality
 accountsservice
 sddm
