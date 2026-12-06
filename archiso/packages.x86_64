@@ -30,3 +30,6 @@ mesa
 plasma-workspace
 breeze-gtk
 breeze-icons
+qt5ct
+virtualbox-guest-utils
+xf86-video-vmware
