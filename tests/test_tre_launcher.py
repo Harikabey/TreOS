@@ -28,19 +28,26 @@ class LoadPayloadTests(unittest.TestCase):
                     "type": "apk",
                     "file": "app.apk",
                     "sha256": hashlib.sha256(b"payload").hexdigest(),
+                    "package": "org.example.app",
                 },
             )
-            app_type, payload_path = tre_launcher.load_payload(
+            app_type, payload_path, package_name = tre_launcher.load_payload(
                 str(archive_path), directory
             )
             self.assertEqual(app_type, "apk")
+            self.assertEqual(package_name, "org.example.app")
             self.assertEqual(Path(payload_path).read_bytes(), b"payload")
 
     def test_rejects_mismatched_sha256(self):
         with tempfile.TemporaryDirectory() as directory:
             archive_path = self.create_archive(
                 directory,
-                {"type": "apk", "file": "app.apk", "sha256": "0" * 64},
+                {
+                    "type": "apk",
+                    "file": "app.apk",
+                    "sha256": "0" * 64,
+                    "package": "org.example.app",
+                },
             )
             with self.assertRaises(tre_launcher.TreError):
                 tre_launcher.load_payload(str(archive_path), directory)
@@ -90,6 +97,52 @@ class LoadPayloadTests(unittest.TestCase):
                 with self.assertRaises(tre_launcher.TreError):
                     tre_launcher.load_payload(str(archive_path), directory)
 
+    def test_requires_apk_package_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = self.create_archive(
+                directory, {"type": "apk", "file": "app.apk"}
+            )
+            with self.assertRaises(tre_launcher.TreError):
+                tre_launcher.load_payload(str(archive_path), directory)
+
+    def test_rejects_invalid_package_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = self.create_archive(
+                directory,
+                {"type": "apk", "file": "app.apk", "package": "bad/package"},
+            )
+            with self.assertRaises(tre_launcher.TreError):
+                tre_launcher.load_payload(str(archive_path), directory)
+
+    def test_rejects_duplicate_manifest_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "duplicate.tre"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr(
+                    "manifest.json",
+                    '{"type":"apk","type":"exe","file":"app.apk","package":"org.example.app"}',
+                )
+                archive.writestr("app.apk", b"payload")
+            with self.assertRaises(tre_launcher.TreError):
+                tre_launcher.load_payload(str(archive_path), directory)
+
+    def test_rejects_zip_slip_payload_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "escape.tre"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr(
+                    "manifest.json",
+                    json.dumps(
+                        {
+                            "type": "exe",
+                            "file": "../escape.exe",
+                        }
+                    ),
+                )
+                archive.writestr("../escape.exe", b"payload")
+            with self.assertRaises(tre_launcher.TreError):
+                tre_launcher.load_payload(str(archive_path), directory)
+
 
 class RunTreTests(unittest.TestCase):
     def test_installs_apk_before_launching_it(self):
@@ -97,7 +150,14 @@ class RunTreTests(unittest.TestCase):
             archive_path = Path(directory) / "app.tre"
             with zipfile.ZipFile(archive_path, "w") as archive:
                 archive.writestr(
-                    "manifest.json", json.dumps({"type": "apk", "file": "app.apk"})
+                    "manifest.json",
+                    json.dumps(
+                        {
+                            "type": "apk",
+                            "file": "app.apk",
+                            "package": "org.example.app",
+                        }
+                    ),
                 )
                 archive.writestr("app.apk", b"payload")
 
@@ -114,7 +174,7 @@ class RunTreTests(unittest.TestCase):
             launch_command = run.call_args_list[1].args[0]
             self.assertEqual(install_command[:3], ["waydroid", "app", "install"])
             self.assertEqual(launch_command[:3], ["waydroid", "app", "launch"])
-            self.assertEqual(install_command[3], launch_command[3])
+            self.assertEqual(launch_command[3], "org.example.app")
 
 
 if __name__ == "__main__":

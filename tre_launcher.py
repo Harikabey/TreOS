@@ -19,13 +19,26 @@ class TreError(Exception):
     """A user-correctable .tre archive or runtime error."""
 
 
-def load_payload(archive_path: str, temp_dir: str) -> tuple[str, str]:
+def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise TreError(f'Manifest içinde tekrar eden "{key}" anahtarı bulunuyor.')
+        result[key] = value
+    return result
+
+
+def reject_non_json_number(value: str) -> object:
+    raise TreError(f'Manifest içinde geçersiz JSON değeri: {value}')
+
+
+def load_payload(archive_path: str, temp_dir: str) -> tuple[str, str, str | None]:
     if not archive_path.lower().endswith(".tre"):
         raise TreError("Dosya uzantısı .tre olmalı.")
 
     try:
         archive = zipfile.ZipFile(archive_path)
-    except (OSError, zipfile.BadZipFile) as error:
+    except (OSError, zipfile.BadZipFile, zipfile.LargeZipFile) as error:
         raise TreError(f".tre dosyası açılamadı: {error}") from error
 
     with archive:
@@ -51,8 +64,21 @@ def load_payload(archive_path: str, temp_dir: str) -> tuple[str, str]:
                 manifest_data = source.read(MAX_MANIFEST_SIZE + 1)
             if len(manifest_data) > MAX_MANIFEST_SIZE:
                 raise TreError("manifest.json boyutu 1 MB sınırını aşamaz.")
-            manifest = json.loads(manifest_data.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            manifest = json.loads(
+                manifest_data.decode("utf-8"),
+                object_pairs_hook=reject_duplicate_keys,
+                parse_constant=reject_non_json_number,
+            )
+        except TreError:
+            raise
+        except (
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            OSError,
+            zipfile.BadZipFile,
+            RuntimeError,
+            NotImplementedError,
+        ) as error:
             raise TreError(f"manifest.json okunamadı: {error}") from error
 
         if not isinstance(manifest, dict):
@@ -71,6 +97,15 @@ def load_payload(archive_path: str, temp_dir: str) -> tuple[str, str]:
         app_type = manifest.get("type")
         if app_type not in ("exe", "apk"):
             raise TreError('Manifest "type" değeri "exe" veya "apk" olmalı.')
+
+        package_name = manifest.get("package")
+        if app_type == "apk":
+            if not isinstance(package_name, str) or not package_name:
+                raise TreError('APK manifestinde boş olmayan bir "package" değeri bulunmalı.')
+            if any(character.isspace() or character in "/\\" for character in package_name):
+                raise TreError('Manifest içindeki "package" değeri geçersiz.')
+            if len(package_name) > 255:
+                raise TreError('Manifest içindeki "package" değeri 255 karakterden uzun olamaz.')
 
         payload_name = manifest.get("file")
         if not isinstance(payload_name, str) or not payload_name:
@@ -101,7 +136,12 @@ def load_payload(archive_path: str, temp_dir: str) -> tuple[str, str]:
                         raise TreError("Çıkartılan dosya 1 GB sınırını aşamaz.")
                     destination.write(chunk)
                     payload_hash.update(chunk)
-        except (OSError, zipfile.BadZipFile, RuntimeError) as error:
+        except (
+            OSError,
+            zipfile.BadZipFile,
+            RuntimeError,
+            NotImplementedError,
+        ) as error:
             raise TreError(f"Arşiv içeriği çıkartılamadı: {error}") from error
 
         if (
@@ -110,23 +150,23 @@ def load_payload(archive_path: str, temp_dir: str) -> tuple[str, str]:
         ):
             raise TreError('Çıkartılan dosyanın SHA-256 değeri manifest ile eşleşmiyor.')
 
-    return app_type, extracted_path
+    return app_type, extracted_path, package_name if app_type == "apk" else None
 
 
 def run_tre(archive_path: str) -> int:
     try:
         with tempfile.TemporaryDirectory(prefix="treos-") as temp_dir:
-            app_type, payload_path = load_payload(archive_path, temp_dir)
+            app_type, payload_path, package_name = load_payload(archive_path, temp_dir)
             commands = (
                 [("wine", ["wine", payload_path])]
                 if app_type == "exe"
                 else [
                     ("APK kurulumu", ["waydroid", "app", "install", payload_path]),
-                    ("APK başlatma", ["waydroid", "app", "launch", payload_path]),
+                    ("APK başlatma", ["waydroid", "app", "launch", package_name]),
                 ]
             )
             for stage, command in commands:
-                result = subprocess.run(command, check=False)
+                result = subprocess.run(command, check=False, timeout=300)
                 if result.returncode:
                     print(
                         f"{stage} başarısız oldu (çıkış kodu: {result.returncode}).",
@@ -143,6 +183,12 @@ def run_tre(archive_path: str) -> int:
     except (OSError, zipfile.BadZipFile, json.JSONDecodeError) as error:
         print(f"TreOS: Islem tamamlanamadi: {error}", file=sys.stderr)
         return 1
+    except subprocess.TimeoutExpired as error:
+        print(
+            f"TreOS: Komut zaman aşımına uğradı: {error.cmd}",
+            file=sys.stderr,
+        )
+        return 124
 
 
 def main() -> int:
