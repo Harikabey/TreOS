@@ -39,6 +39,7 @@ TreOS, Arch Linux tabanlı bir masaüstü ISO'sudur. ISO, GitHub Actions tarafı
 - Derleme, Arch Linux container'ında `archiso` ile yapılır. Workflow, resmi
   `releng` profilindeki boot dosyalarını temel alıp bu depodaki paket ve profil
   ayarlarını uygular.
+- ISO yalnızca UEFI ile önyüklenir. VirtualBox sanal makinesinde **System > Motherboard > Enable EFI** seçeneğini etkinleştirin.
 
 ## `.tre` uygulama paketi oluşturma ve çalıştırma
 

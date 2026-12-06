@@ -3,7 +3,7 @@ mkinitcpio
 mkinitcpio-archiso
 mkinitcpio-nfs-utils
 nbd
-linux-zen
+linux
 linux-firmware
 plasma-meta
 xorg-server
