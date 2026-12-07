@@ -98,10 +98,41 @@ ekleyebilirsiniz:
 APK'lar önce Waydroid'e kurulur, ardından başlatılır. APK çalıştırmak için
 Waydroid'in kurulu ve başlatılmış olması gerekir.
 
+## Tre AI web uygulaması
+
+Tre AI deposu bir React/Vite web uygulamasıdır; Python `main.py` veya kök
+`requirements.txt` içermez. TreOS ilk açılışta depoyu `/opt/tre-ai` altına klonlar,
+`npm ci` ile bağımlılıkları kurar ve uygulamayı `http://localhost:5173` adresinde
+başlatır. Masaüstü oturumu başladığında Tre AI varsayılan tarayıcıda açılır;
+Firefox/Chromium varsayılan tarayıcıysa kiosk modu kullanılır. Sistem çevrimiçiyken
+kurulum servisi her açılışta GitHub'dan güncellemeleri alır, ayrıca systemd timer
+günlük güncelleme kontrolü yapar.
+
+`/etc/treos/tre-control.json` varsayılan ayar dosyasıdır. Kullanıcı ayarları
+`~/.config/treos/control.json` dosyasına yazılarak bunun üzerine alınabilir.
+Desteklenen ayarlar `url`, `port`, `browser_behavior` (`kiosk` veya `normal`),
+`autostart`, `update_timer` (`daily`), `wallpaper`, `theme`, `color_scheme` ve
+`icon_theme` alanlarıdır. Örnek dosya varsayılan URL ve portu içerir. `port`
+değiştirildiğinde Tre AI servisi yeniden başlatılmalıdır. `theme` değeri
+`BreezeLight` veya `BreezeDark` olduğunda Breeze global teması ve ilgili renk
+şeması uygulanır.
+
+İsteğe bağlı `terminal_command` ve `file_operation` ayarları tehlikeli olabilecek
+işlemlerden önce KDE onayı ister. Dosya işlemleri yalnızca ev dizini içindeki
+normal dosyalarda `copy`, `move` veya `delete` işlemlerine izin verir; dizin ve
+sembolik bağlantı işlemleri desteklenmez. Örneğin kopyalama işlemi
+`"file_operation": {"action": "copy", "source": "/home/treos/a.txt",
+"destination": "/home/treos/b.txt"}` biçimindedir. Ayarları elle uygulamak için:
+
+```bash
+tre-control.py --config ~/.config/treos/control.json
+```
+
 ## Depodaki ana dosyalar
 
 - `.github/workflows/build-iso.yml`: Her push'ta ISO derler ve artifact yükler.
-- `archiso/`: ISO adı, paket kaynakları ve kurulacak paketler.
+- `archiso/`: ISO adı, paket kaynakları, kurulacak paketler ve Tre AI systemd
+  entegrasyonu.
 - `tre_launcher.py`: `.tre` paketlerini çalıştıran betik; ISO'da `tre` komutu olarak
   kurulur.
 - `manifest.json`: `.tre` arşivleri için örnek şablon.

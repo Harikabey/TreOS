@@ -1,0 +1,7 @@
+{
+  "url": "http://localhost:5173",
+  "port": 5173,
+  "browser_behavior": "kiosk",
+  "autostart": true,
+  "update_timer": "daily"
+}

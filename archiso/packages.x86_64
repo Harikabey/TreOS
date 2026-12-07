@@ -26,6 +26,11 @@ curl
 wget
 git
 python
+python-pip
+nodejs
+npm
+firefox
+xdg-utils
 wine
 waydroid
 sudo

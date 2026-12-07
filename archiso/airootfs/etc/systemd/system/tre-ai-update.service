@@ -1,0 +1,8 @@
+[Unit]
+Description=Update Tre AI from GitHub
+After=network-online.target tre-ai-setup.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tre-ai-update.sh
