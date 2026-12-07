@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Tre AI
-Comment=Open Tre AI when the desktop session starts
+Comment=Open Tre AI in Firefox when the desktop session starts
 Exec=/usr/local/bin/tre-control.py --autostart
 Terminal=false
 X-KDE-autostart-after=panel

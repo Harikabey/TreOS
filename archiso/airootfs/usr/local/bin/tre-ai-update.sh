@@ -13,6 +13,7 @@ runuser -u treos -- git -C "$app_dir" pull --ff-only
 after=$(runuser -u treos -- git -C "$app_dir" rev-parse HEAD)
 
 if [ "$before" != "$after" ]; then
-    runuser -u treos -- npm --prefix "$app_dir" ci
+    runuser -u treos -- npm --prefix "$app_dir" install
+    runuser -u treos -- npm --prefix "$app_dir" run build
     systemctl restart tre-ai.service
 fi

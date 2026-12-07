@@ -102,18 +102,21 @@ Waydroid'in kurulu ve başlatılmış olması gerekir.
 
 Tre AI deposu bir React/Vite web uygulamasıdır; Python `main.py` veya kök
 `requirements.txt` içermez. TreOS ilk açılışta depoyu `/opt/tre-ai` altına klonlar,
-`npm ci` ile bağımlılıkları kurar ve uygulamayı `http://localhost:5173` adresinde
-başlatır. Masaüstü oturumu başladığında Tre AI varsayılan tarayıcıda açılır;
-Firefox/Chromium varsayılan tarayıcıysa kiosk modu kullanılır. Sistem çevrimiçiyken
-kurulum servisi her açılışta GitHub'dan güncellemeleri alır, ayrıca systemd timer
-günlük güncelleme kontrolü yapar.
+`npm install` ve `npm run build` ile bağımlılıkları kurup uygulamayı derler.
+`tre-ai.service`, derlenmiş uygulamayı Vite preview sunucusuyla
+`http://0.0.0.0:5173` adresinde sunar; masaüstü oturumu başladığında Firefox
+`http://localhost:5173` adresini açar. Sistem çevrimiçiyken kurulum servisi her
+açılışta GitHub'dan güncellemeleri alır, ayrıca systemd timer günlük güncelleme
+kontrolü yapar. Firefox politikası engellenen indirme dosyası türlerini boş listeye
+ayarlar. Arch'ın `discover` paketiyle `flatpak` paketi Flatpak entegrasyonunu sağlar;
+Flathub sistem deposu otomatik eklenir.
 
 `/etc/treos/tre-control.json` varsayılan ayar dosyasıdır. Kullanıcı ayarları
 `~/.config/treos/control.json` dosyasına yazılarak bunun üzerine alınabilir.
 Desteklenen ayarlar `url`, `port`, `browser_behavior` (`kiosk` veya `normal`),
 `autostart`, `update_timer` (`daily`), `wallpaper`, `theme`, `color_scheme` ve
-`icon_theme` alanlarıdır. Örnek dosya varsayılan URL ve portu içerir. `port`
-değiştirildiğinde Tre AI servisi yeniden başlatılmalıdır. `theme` değeri
+`icon_theme` alanlarıdır. Örnek dosya varsayılan URL ve portu içerir. Tre AI servisi
+5173 portunu kullanır. `theme` değeri
 `BreezeLight` veya `BreezeDark` olduğunda Breeze global teması ve ilgili renk
 şeması uygulanır.
 

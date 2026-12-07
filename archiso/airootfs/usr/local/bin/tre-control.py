@@ -66,6 +66,8 @@ def load_config(path):
     port = config.get("port", 5173)
     if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
         raise ControlError('"port" must be an integer from 1 to 65535.')
+    if port != 5173:
+        raise ControlError('"port" is fixed at 5173.')
 
     url = config.get("url", f"http://localhost:{port}")
     if not isinstance(url, str):
@@ -261,41 +263,13 @@ def wait_for_app(url):
 
 
 def launch_browser(config):
-    browser_id = ""
-    try:
-        result = subprocess.run(
-            ["xdg-settings", "get", "default-web-browser"],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        if result.returncode == 0:
-            browser_id = result.stdout.strip().lower()
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        pass
-
-    browser = None
-    if "firefox" in browser_id or not browser_id:
-        browser = shutil.which("firefox")
-    elif "chromium" in browser_id:
-        browser = shutil.which("chromium")
-    elif "chrome" in browser_id:
-        browser = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
-
-    if browser and config["browser_behavior"] == "kiosk":
+    browser = shutil.which("firefox")
+    if not browser:
+        raise ControlError("Could not find Firefox.")
+    if config["browser_behavior"] == "kiosk":
         command = [browser, "--kiosk", config["url"]]
     else:
-        opener = shutil.which("xdg-open")
-        if not opener:
-            raise ControlError("Could not find a supported default browser or xdg-open.")
-        command = [opener, config["url"]]
-        if config["browser_behavior"] == "kiosk":
-            print(
-                "The configured default browser does not support a TreOS kiosk launch; "
-                "opening it normally.",
-                file=sys.stderr,
-            )
+        command = [browser, "--new-window", config["url"]]
     try:
         subprocess.Popen(command, start_new_session=True)
     except OSError as error:

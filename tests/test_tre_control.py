@@ -40,6 +40,34 @@ class TreControlConfigTests(unittest.TestCase):
             with self.assertRaises(tre_control.ControlError):
                 tre_control.load_config(config_path)
 
+    def test_rejects_nonstandard_application_port(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config_path = Path(directory) / "control.json"
+            config_path.write_text(
+                '{"url":"http://localhost:8080","port":8080}',
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(tre_control.ControlError, "fixed at 5173"):
+                tre_control.load_config(config_path)
+
+    def test_launches_tre_ai_in_firefox(self):
+        config = {
+            "browser_behavior": "normal",
+            "url": "http://localhost:5173",
+        }
+
+        with (
+            patch.object(tre_control.shutil, "which", return_value="/usr/bin/firefox"),
+            patch.object(tre_control.subprocess, "Popen") as popen,
+        ):
+            tre_control.launch_browser(config)
+
+        popen.assert_called_once_with(
+            ["/usr/bin/firefox", "--new-window", "http://localhost:5173"],
+            start_new_session=True,
+        )
+
     def test_rejects_file_operation_outside_home(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
