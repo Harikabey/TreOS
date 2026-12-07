@@ -1,6 +1,6 @@
 [Unit]
 Description=Update Tre AI from GitHub
-After=network-online.target tre-ai-setup.service
+After=network-online.target
 Wants=network-online.target
 
 [Service]

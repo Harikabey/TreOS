@@ -25,13 +25,17 @@ jobs:
             --workdir /workspace \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm archiso base-devel git xorg-server-devel mesa libxext libx11 libdrm
+              pacman -Syu --noconfirm archiso base-devel git nodejs npm xorg-server-devel mesa libxext libx11 libdrm
               aur_build=/tmp/xf86-video-vmware
               package_repo=/tmp/treos-packages
               useradd --create-home builder
               install -d -o builder -g builder "$aur_build"
               runuser -u builder -- git clone --depth=1 https://aur.archlinux.org/xf86-video-vmware.git "$aur_build"
               runuser -u builder -- bash -c "cd $aur_build && makepkg --noconfirm --nodeps --skippgpcheck"
+              tre_ai=/tmp/tre-ai
+              git clone --depth=1 https://github.com/Harikabey/tre-ai.git "$tre_ai"
+              npm --prefix "$tre_ai" ci --ignore-scripts
+              npm --prefix "$tre_ai" run build
               install -d "$package_repo"
               install -m644 "$aur_build"/xf86-video-vmware-*.pkg.tar.zst "$package_repo/"
               repo-add "$package_repo/treos.db.tar.gz" "$package_repo"/*.pkg.tar.zst
@@ -43,6 +47,9 @@ jobs:
               printf "\\n[treos]\\nSigLevel = Optional DatabaseOptional\\nServer = file:///tmp/treos-packages\\n" >> "$profile/pacman.conf"
               cp /workspace/archiso/packages.x86_64 "$profile/packages.x86_64"
               cp -a /workspace/archiso/airootfs/. "$profile/airootfs/"
+              install -d "$profile/airootfs/opt"
+              cp -a "$tre_ai" "$profile/airootfs/opt/tre-ai"
+              chown -R 1000:1000 "$profile/airootfs/opt/tre-ai"
               install -Dm755 /workspace/tre_launcher.py "$profile/airootfs/usr/local/bin/tre"
               mkdir -p /workspace/out /tmp/treos-work
               mkarchiso -v -w /tmp/treos-work -o /workspace/out "$profile"

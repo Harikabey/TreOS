@@ -1,8 +1,7 @@
 [Unit]
 Description=Tre AI Web Application
-After=network-online.target tre-ai-setup.service
+After=network-online.target
 Wants=network-online.target
-Requires=tre-ai-setup.service
 
 [Service]
 Type=simple
