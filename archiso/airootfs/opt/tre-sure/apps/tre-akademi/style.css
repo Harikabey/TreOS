@@ -1,0 +1,1 @@
+.filter{margin-bottom:15px}.filter select{width:auto;min-width:190px}.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}.course{display:grid;align-content:start;gap:13px}.course h2{margin:0;font:600 19px "Space Grotesk",sans-serif}.course p{margin:0;color:var(--muted);line-height:1.55}

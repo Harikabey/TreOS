@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Tre-sure
+Exec=firefox http://localhost:8080
+Icon=firefox
+Terminal=false

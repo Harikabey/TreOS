@@ -1,0 +1,1 @@
+.calculator{width:min(470px,100%);margin:auto}.display{text-align:right;font-size:23px!important}.result{min-height:26px;text-align:right;color:var(--mint);font-size:20px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.keys button{min-height:49px;font-size:17px}.keys button.secondary{background:#222c3a}

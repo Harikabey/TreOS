@@ -50,6 +50,12 @@ jobs:
               install -d "$profile/airootfs/opt"
               cp -a "$tre_ai" "$profile/airootfs/opt/tre-ai"
               chown -R 1000:1000 "$profile/airootfs/opt/tre-ai"
+              chown -R 1000:1000 "$profile/airootfs/opt/tre-sure"
+              install -d -o 1000 -g 1000 "$profile/airootfs/home/treos/Desktop"
+              chown -R 1000:1000 "$profile/airootfs/home/treos/Desktop"
+              chmod 755 "$profile/airootfs/home/treos/Desktop/Tre-sure.desktop"
+              install -d "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
+              ln -s ../tre-sure.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/tre-sure.service"
               install -Dm755 /workspace/tre_launcher.py "$profile/airootfs/usr/local/bin/tre"
               mkdir -p /workspace/out /tmp/treos-work
               mkarchiso -v -w /tmp/treos-work -o /workspace/out "$profile"
