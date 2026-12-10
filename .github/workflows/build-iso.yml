@@ -47,15 +47,20 @@ jobs:
               printf "\\n[treos]\\nSigLevel = Optional DatabaseOptional\\nServer = file:///tmp/treos-packages\\n" >> "$profile/pacman.conf"
               cp /workspace/archiso/packages.x86_64 "$profile/packages.x86_64"
               cp -a /workspace/archiso/airootfs/. "$profile/airootfs/"
+              chown -R 0:0 "$profile/airootfs/opt/tre-sure"
+              chmod 755 "$profile/airootfs/opt/tre-sure"
+              chmod 644 "$profile/airootfs/opt/tre-sure/tre-sure.py"
+              chown 0:0 "$profile/airootfs/etc/systemd/system/tre-sure.service"
+              chmod 644 "$profile/airootfs/etc/systemd/system/tre-sure.service"
+              install -Dm644 \
+                /workspace/archiso/airootfs/usr/share/icons/treos-logo.png \
+                "$profile/airootfs/usr/share/icons/treos-logo.png"
               install -d "$profile/airootfs/opt"
               cp -a "$tre_ai" "$profile/airootfs/opt/tre-ai"
               chown -R 1000:1000 "$profile/airootfs/opt/tre-ai"
-              chown -R 1000:1000 "$profile/airootfs/opt/tre-sure"
               install -d -o 1000 -g 1000 "$profile/airootfs/home/treos/Desktop"
               chown -R 1000:1000 "$profile/airootfs/home/treos/Desktop"
               chmod 755 "$profile/airootfs/home/treos/Desktop/Tre-sure.desktop"
-              install -d "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
-              ln -s ../tre-sure.service "$profile/airootfs/etc/systemd/system/multi-user.target.wants/tre-sure.service"
               install -Dm755 /workspace/tre_launcher.py "$profile/airootfs/usr/local/bin/tre"
               mkdir -p /workspace/out /tmp/treos-work
               mkarchiso -v -w /tmp/treos-work -o /workspace/out "$profile"

@@ -1,12 +1,12 @@
 [Unit]
 Description=Tre-sure App Store
-After=network.target
+After=graphical.target
 
 [Service]
 Type=simple
 User=treos
-ExecStart=/usr/bin/python3 -m http.server 8080 --directory /opt/tre-sure
+ExecStart=python3 /opt/tre-sure/tre-sure.py
 Restart=on-failure
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=graphical.target

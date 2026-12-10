@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Tre-sure
-Exec=firefox http://localhost:8080
-Icon=firefox
+Exec=python3 /opt/tre-sure/tre-sure.py
+Icon=/usr/share/icons/treos-logo.png
 Terminal=false

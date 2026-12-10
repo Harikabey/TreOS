@@ -27,6 +27,7 @@ wget
 git
 python
 python-pip
+python-pyqt5
 nodejs
 npm
 firefox

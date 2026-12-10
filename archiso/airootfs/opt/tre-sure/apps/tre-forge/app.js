@@ -1,3 +1,0 @@
-const epochs=document.querySelector("#epochs");
-epochs.addEventListener("input",()=>document.querySelector("#epoch-value").textContent=epochs.value);
-document.querySelector("#form").addEventListener("submit",event=>{event.preventDefault();const project=document.querySelector("#project").value.trim()||"Yeni proje",dataset=document.querySelector("#dataset").value,total=Number(epochs.value);const steps=[`“${project}” projesi hazırlandı.`,`Veri kümesi seçildi: ${dataset}.`,`Örnek eğitim ${total} tur için planlandı.`,...Array.from({length:total},(_,i)=>`Tur ${i+1}/${total}: örnek ilerleme ${Math.round((i+1)/total*100)}%.`),"Örnek eğitim akışı tamamlandı (simülasyon)."];document.querySelector("#steps").innerHTML=steps.map(step=>`<li>${step}</li>`).join("");});

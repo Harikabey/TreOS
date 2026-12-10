@@ -42,6 +42,13 @@ TreOS, Arch Linux tabanlı bir masaüstü ISO'sudur. ISO, GitHub Actions tarafı
 - ISO hem BIOS hem UEFI önyüklemeyi destekler. VirtualBox sanal makinesinde UEFI'yi
   kullanmak için **System > Motherboard > Enable EFI** seçeneğini etkinleştirin.
 
+## Tre-sure masaüstü uygulama mağazası
+
+Tre-sure, PyQt5 ile hazırlanmış sade bir masaüstü uygulamasıdır. Uygulama
+mağazasındaki **Yükle** düğmeleri, seçilen uygulamanın Python dosyasını
+`Harikabey/Tre-sure` deposundan indirir; yönetici onayından sonra
+`/usr/local/bin` altına kurar ve masaüstü kısayolu oluşturur.
+
 ## `.tre` uygulama paketi oluşturma ve çalıştırma
 
 Bir `.tre` dosyası ZIP arşividir. `manifest.json` arşivin kökünde, uygulama dosyası
