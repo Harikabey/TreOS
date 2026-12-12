@@ -37,7 +37,7 @@ APPS = (
         "tre-dosya-yoneticisi",
     ),
     ("Tre Terminal", "terminal", "terminal.py", "tre-terminal"),
-    ("Tre Tarayıcı", "tarayici", "tarayici.py", "tre-tarayici"),
+    ("Tre Tarayıcı", "tre-tarayici", "tre-tarayici.py", "tre-tarayici"),
 )
 DOWNLOAD_ROOT = "https://raw.githubusercontent.com/Harikabey/Tre-sure/main/apps"
 MAX_DOWNLOAD_SIZE = 20 * 1024 * 1024
