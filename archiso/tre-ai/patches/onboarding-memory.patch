@@ -1,0 +1,64 @@
+--- a/src/hooks/useUserMemory.ts
++++ b/src/hooks/useUserMemory.ts
+@@ -4,0 +5 @@
++let onboardingMemoryImportPromise: Promise<void> | null = null;
+@@ -70,0 +72,43 @@
++
++    const electronAPI = window.electronAPI;
++    if (electronAPI) {
++      const importPromise = onboardingMemoryImportPromise ??= (async () => {
++        const onboardingMemories = await electronAPI.getOnboardingMemories();
++        if (onboardingMemories.length === 0) return;
++        const authenticatedUserId = await requireAuthenticatedUserId(user.id);
++        const { data: existingMemories, error: existingError } = await supabase
++          .from('user_memories')
++          .select('memory_type, category, content')
++          .eq('user_id', authenticatedUserId)
++          .eq('is_active', true);
++        if (existingError) throw existingError;
++        const newMemories = onboardingMemories.filter((memory) => (
++          !existingMemories?.some((existing) => (
++            existing.memory_type === memory.memory_type
++            && existing.category === memory.category
++            && existing.content === memory.content
++          ))
++        ));
++        if (newMemories.length > 0) {
++          const { error: importError } = await supabase.from('user_memories').insert(
++            newMemories.map((memory) => ({
++              user_id: authenticatedUserId,
++              memory_type: memory.memory_type,
++              category: memory.category,
++              content: memory.content,
++              importance: memory.importance,
++            })),
++          );
++          if (importError) throw importError;
++        }
++        await electronAPI.clearOnboardingMemories();
++      })().finally(() => {
++        onboardingMemoryImportPromise = null;
++      });
++      try {
++        await importPromise;
++      } catch (error) {
++        console.error('Failed to import TreOS onboarding memories:', error);
++        toast.error('İlk kurulum hafızası Tre AI hesabına aktarılamadı.');
++      }
++    }
+--- a/src/vite-env.d.ts
++++ b/src/vite-env.d.ts
+@@ -18,0 +19,13 @@
++      getOnboardingMemories: () => Promise<Array<{
++        memory_type: 'fact' | 'preference' | 'interest' | 'habit' | 'relationship' | 'goal';
++        category: string;
++        content: string;
++        importance: number;
++      }>>;
++      clearOnboardingMemories: () => Promise<void>;
++      installPackage: (packages: string[]) => Promise<{ success: boolean; error?: string }>;
++      fileOperation: (operation: Record<string, unknown>) => Promise<{ success: boolean; error?: string }>;
++      organizeDownloads: () => Promise<{ success: boolean; moved?: Array<{ name: string; category: string }> }>;
++      systemInfo: () => Promise<Record<string, unknown>>;
++      captureScreen: () => Promise<string>;
++      showNotification: (title: string, body: string) => Promise<boolean>;

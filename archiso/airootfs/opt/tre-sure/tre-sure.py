@@ -37,7 +37,13 @@ APPS = (
         "tre-dosya-yoneticisi",
     ),
     ("Tre Terminal", "terminal", "terminal.py", "tre-terminal"),
-    ("Tre Tarayıcı", "tre-tarayici", "tre-tarayici.py", "tre-tarayici"),
+    (
+        "Tre Tarayıcı",
+        "tre-tarayici",
+        "tre-tarayici.py",
+        "tre-tarayici",
+        "policies.json",
+    ),
 )
 DOWNLOAD_ROOT = "https://raw.githubusercontent.com/Harikabey/Tre-sure/main/apps"
 MAX_DOWNLOAD_SIZE = 20 * 1024 * 1024
@@ -86,7 +92,8 @@ class TreSureWindow(QMainWindow):
         separator.setFrameShadow(QFrame.Sunken)
         layout.addWidget(separator)
 
-        for app_name, folder, filename, executable in APPS:
+        for app in APPS:
+            app_name, folder, filename, executable, *sidecars = app
             row = QFrame()
             row.setFrameShape(QFrame.StyledPanel)
             row.setStyleSheet(
@@ -102,7 +109,7 @@ class TreSureWindow(QMainWindow):
             install_button = QPushButton("Yükle")
             install_button.clicked.connect(
                 lambda checked=False,
-                values=(app_name, folder, filename, executable),
+                values=(app_name, folder, filename, executable, sidecars),
                 button=install_button: self.install_app(*values, button)
             )
             row_layout.addWidget(name_label)
@@ -113,7 +120,7 @@ class TreSureWindow(QMainWindow):
         layout.addStretch()
         self.setCentralWidget(central)
 
-    def install_app(self, app_name, folder, filename, executable, button):
+    def install_app(self, app_name, folder, filename, executable, sidecars, button):
         button.setEnabled(False)
         QApplication.processEvents()
         try:
@@ -126,6 +133,19 @@ class TreSureWindow(QMainWindow):
             with tempfile.TemporaryDirectory(prefix="tre-sure-") as directory:
                 downloaded_file = Path(directory) / filename
                 download_app(folder, filename, downloaded_file)
+                if filename == "tre-tarayici.py" and (
+                    b"QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL, True)"
+                    not in downloaded_file.read_bytes()
+                ):
+                    raise ValueError(
+                        "Tre Tarayıcı yazılım OpenGL uyumluluk ayarı içermiyor."
+                    )
+                downloaded_sidecars = []
+                for sidecar in sidecars:
+                    sidecar_file = Path(directory) / sidecar
+                    download_app(folder, sidecar, sidecar_file)
+                    downloaded_sidecars.append(sidecar_file)
+
                 installed_file = Path("/usr/local/bin") / f"{executable}.py"
                 subprocess.run(
                     [
@@ -139,6 +159,19 @@ class TreSureWindow(QMainWindow):
                     check=True,
                     timeout=60,
                 )
+                for sidecar_file in downloaded_sidecars:
+                    subprocess.run(
+                        [
+                            pkexec,
+                            "/usr/bin/install",
+                            "-m",
+                            "644",
+                            str(sidecar_file),
+                            str(installed_file.parent / sidecar_file.name),
+                        ],
+                        check=True,
+                        timeout=60,
+                    )
 
             desktop_dir = Path.home() / "Desktop"
             desktop_dir.mkdir(parents=True, exist_ok=True)

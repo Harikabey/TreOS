@@ -25,7 +25,7 @@ jobs:
             --workdir /workspace \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm archiso base-devel git nodejs npm xorg-server-devel mesa libxext libx11 libdrm
+              pacman -Syu --noconfirm archiso base-devel git nodejs npm imagemagick xorg-server-devel mesa libxext libx11 libdrm fuse2
               aur_build=/tmp/xf86-video-vmware
               package_repo=/tmp/treos-packages
               useradd --create-home builder
@@ -34,8 +34,20 @@ jobs:
               runuser -u builder -- bash -c "cd $aur_build && makepkg --noconfirm --nodeps --skippgpcheck"
               tre_ai=/tmp/tre-ai
               git clone --depth=1 https://github.com/Harikabey/tre-ai.git "$tre_ai"
-              npm --prefix "$tre_ai" ci --ignore-scripts
+              install -Dm644 /workspace/archiso/airootfs/opt/tre-ai/electron/main.js "$tre_ai/electron/main.js"
+              install -Dm644 /workspace/archiso/airootfs/opt/tre-ai/electron/preload.js "$tre_ai/electron/preload.js"
+              install -Dm755 /workspace/archiso/airootfs/opt/tre-ai/tre-system-agent.py "$tre_ai/tre-system-agent.py"
+              install -Dm755 /workspace/archiso/airootfs/opt/tre-ai/tre-file-manager.py "$tre_ai/tre-file-manager.py"
+              install -Dm755 /workspace/archiso/airootfs/opt/tre-ai/first-boot-wizard.py "$tre_ai/first-boot-wizard.py"
+              install -Dm755 /workspace/archiso/airootfs/opt/tre-ai/tre-panel.py "$tre_ai/tre-panel.py"
+              patch --directory="$tre_ai" --strip=1 --fuzz=0 < /workspace/archiso/tre-ai/patches/onboarding-memory.patch
+              magick /workspace/archiso/airootfs/usr/share/icons/treos-logo.png -resize 512x512 "$tre_ai/treos-logo.png"
+              node /workspace/archiso/tre-ai/configure-electron-build.mjs "$tre_ai/package.json"
+              npm --prefix "$tre_ai" install
               npm --prefix "$tre_ai" run build
+              npm --prefix "$tre_ai" run electron:build
+              appimage=$(find "$tre_ai/electron-build" -type f -name "Tre-*.AppImage" -print -quit)
+              test -n "$appimage"
               install -d "$package_repo"
               install -m644 "$aur_build"/xf86-video-vmware-*.pkg.tar.zst "$package_repo/"
               repo-add "$package_repo/treos.db.tar.gz" "$package_repo"/*.pkg.tar.zst
@@ -46,21 +58,43 @@ jobs:
               cp /workspace/archiso/pacman.conf "$profile/pacman.conf"
               printf "\\n[treos]\\nSigLevel = Optional DatabaseOptional\\nServer = file:///tmp/treos-packages\\n" >> "$profile/pacman.conf"
               cp /workspace/archiso/packages.x86_64 "$profile/packages.x86_64"
+              install -Dm755 "$appimage" "$profile/airootfs/usr/local/bin/tre-ai"
+              rm -rf "$tre_ai/electron-build"
+              install -d "$profile/airootfs/opt/tre-ai"
+              cp -a "$tre_ai"/. "$profile/airootfs/opt/tre-ai/"
+              install -d "$profile/airootfs/usr/share/treos/tre-ai-overlay"
+              cp -a /workspace/archiso/airootfs/opt/tre-ai/. "$profile/airootfs/usr/share/treos/tre-ai-overlay/"
+              install -m644 /workspace/archiso/tre-ai/patches/onboarding-memory.patch "$profile/airootfs/usr/share/treos/tre-ai-overlay/onboarding-memory.patch"
               cp -a /workspace/archiso/airootfs/. "$profile/airootfs/"
               chown -R 0:0 "$profile/airootfs/opt/tre-sure"
               chmod 755 "$profile/airootfs/opt/tre-sure"
               chmod 644 "$profile/airootfs/opt/tre-sure/tre-sure.py"
-              chown 0:0 "$profile/airootfs/etc/systemd/system/tre-sure.service"
-              chmod 644 "$profile/airootfs/etc/systemd/system/tre-sure.service"
+              chown -R 0:0 "$profile/airootfs/usr/share/treos/tre-ai-overlay"
+              chown -R 0:0 "$profile/airootfs/usr/share/applications" "$profile/airootfs/etc/xdg/autostart"
+              find "$profile/airootfs/usr/share/treos/tre-ai-overlay" -type d -exec chmod 755 {} +
+              find "$profile/airootfs/usr/share/treos/tre-ai-overlay" -type f -exec chmod 644 {} +
+              find "$profile/airootfs/usr/share/applications" "$profile/airootfs/etc/xdg/autostart" -type f -exec chmod 644 {} +
+              chown 0:0 \
+                "$profile/airootfs/etc/systemd/system/tre-sure.service" \
+                "$profile/airootfs/etc/systemd/system/tre-ai.service" \
+                "$profile/airootfs/etc/systemd/system/tre-ai-update.service" \
+                "$profile/airootfs/etc/systemd/system/tre-ai-agent.service" \
+                "$profile/airootfs/usr/local/bin/tre-ai-update.sh"
+              chmod 644 \
+                "$profile/airootfs/etc/systemd/system/tre-sure.service" \
+                "$profile/airootfs/etc/systemd/system/tre-ai.service" \
+                "$profile/airootfs/etc/systemd/system/tre-ai-update.service" \
+                "$profile/airootfs/etc/systemd/system/tre-ai-agent.service"
+              chmod 755 "$profile/airootfs/usr/local/bin/tre-ai-update.sh"
               install -Dm644 \
                 /workspace/archiso/airootfs/usr/share/icons/treos-logo.png \
                 "$profile/airootfs/usr/share/icons/treos-logo.png"
-              install -d "$profile/airootfs/opt"
-              cp -a "$tre_ai" "$profile/airootfs/opt/tre-ai"
               chown -R 1000:1000 "$profile/airootfs/opt/tre-ai"
-              install -d -o 1000 -g 1000 "$profile/airootfs/home/treos/Desktop"
               chown -R 1000:1000 "$profile/airootfs/home/treos/Desktop"
+              install -d -o 1000 -g 1000 "$profile/airootfs/home/treos/Desktop"
               chmod 755 "$profile/airootfs/home/treos/Desktop/Tre-sure.desktop"
+              chmod 755 "$profile/airootfs/home/treos/Desktop/Tre AI.desktop"
+              chmod 755 "$profile/airootfs/home/treos/Desktop/Tre Dosya Yöneticisi.desktop"
               install -Dm755 /workspace/tre_launcher.py "$profile/airootfs/usr/local/bin/tre"
               mkdir -p /workspace/out /tmp/treos-work
               mkarchiso -v -w /tmp/treos-work -o /workspace/out "$profile"

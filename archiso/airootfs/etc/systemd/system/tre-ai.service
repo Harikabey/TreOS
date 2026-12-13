@@ -8,7 +8,7 @@ Type=simple
 User=treos
 Group=treos
 WorkingDirectory=/opt/tre-ai
-ExecStart=/usr/bin/npm run preview -- --host 0.0.0.0 --port 5173
+ExecStart=/usr/bin/npm run preview -- --host 127.0.0.1 --port 5173
 Restart=on-failure
 RestartSec=5
 

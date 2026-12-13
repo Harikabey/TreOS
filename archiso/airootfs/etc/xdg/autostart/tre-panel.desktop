@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tre AI Paneli
+Exec=/usr/bin/python3 /opt/tre-ai/tre-panel.py
+Icon=/usr/share/icons/treos-logo.png
+Terminal=false
+OnlyShowIn=KDE;

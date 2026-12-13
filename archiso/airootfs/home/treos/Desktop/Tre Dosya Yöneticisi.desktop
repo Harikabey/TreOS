@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tre Dosya Yöneticisi
+Exec=/usr/bin/python3 /opt/tre-ai/tre-file-manager.py
+Icon=/usr/share/icons/treos-logo.png
+Terminal=false
+Categories=System;FileTools;

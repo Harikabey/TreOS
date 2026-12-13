@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tre AI
+Comment=Tre AI masaüstü uygulamasını aç
+Exec=/usr/local/bin/tre-ai
+Icon=/usr/share/icons/treos-logo.png
+Terminal=false
+Categories=Utility;Education;
+X-KDE-GlobalAccel-Shortcut=Meta+T
+X-KDE-GlobalAccel-Enabled=true

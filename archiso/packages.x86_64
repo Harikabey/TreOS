@@ -30,6 +30,7 @@ python-pip
 python-pyqt5
 nodejs
 npm
+fuse2
 firefox
 xdg-utils
 wine

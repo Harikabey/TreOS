@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Apply TreOS desktop preferences and optionally open the Tre AI web app."""
+"""Apply TreOS desktop preferences and optionally open Tre AI."""
 
 import argparse
 import json
@@ -262,7 +262,15 @@ def wait_for_app(url):
     raise ControlError(f"Tre AI did not become available at {url} within 120 seconds.")
 
 
-def launch_browser(config):
+def launch_tre_ai(config):
+    tre_ai = shutil.which("tre-ai")
+    if tre_ai:
+        try:
+            subprocess.Popen([tre_ai], start_new_session=True)
+        except OSError as error:
+            raise ControlError(f"Could not open the Tre AI desktop app: {error}") from error
+        return
+
     browser = shutil.which("firefox")
     if not browser:
         raise ControlError("Could not find Firefox.")
@@ -282,7 +290,7 @@ def main():
     parser.add_argument(
         "--autostart",
         action="store_true",
-        help="Also wait for Tre AI and open it in the browser",
+        help="Also wait for Tre AI and open its desktop app",
     )
     args = parser.parse_args()
 
@@ -293,7 +301,7 @@ def main():
 
     if args.autostart and config["autostart"]:
         wait_for_app(config["url"])
-        launch_browser(config)
+        launch_tre_ai(config)
     return 0
 
 

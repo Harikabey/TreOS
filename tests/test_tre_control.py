@@ -51,17 +51,39 @@ class TreControlConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(tre_control.ControlError, "fixed at 5173"):
                 tre_control.load_config(config_path)
 
-    def test_launches_tre_ai_in_firefox(self):
+    def test_launches_tre_ai_desktop_app_when_available(self):
+        config = {"url": "http://localhost:5173"}
+
+        with (
+            patch.object(
+                tre_control.shutil,
+                "which",
+                side_effect=lambda command: "/usr/local/bin/tre-ai" if command == "tre-ai" else None,
+            ),
+            patch.object(tre_control.subprocess, "Popen") as popen,
+        ):
+            tre_control.launch_tre_ai(config)
+
+        popen.assert_called_once_with(
+            ["/usr/local/bin/tre-ai"],
+            start_new_session=True,
+        )
+
+    def test_falls_back_to_firefox_without_tre_ai_app(self):
         config = {
             "browser_behavior": "normal",
             "url": "http://localhost:5173",
         }
 
         with (
-            patch.object(tre_control.shutil, "which", return_value="/usr/bin/firefox"),
+            patch.object(
+                tre_control.shutil,
+                "which",
+                side_effect=lambda command: "/usr/bin/firefox" if command == "firefox" else None,
+            ),
             patch.object(tre_control.subprocess, "Popen") as popen,
         ):
-            tre_control.launch_browser(config)
+            tre_control.launch_tre_ai(config)
 
         popen.assert_called_once_with(
             ["/usr/bin/firefox", "--new-window", "http://localhost:5173"],

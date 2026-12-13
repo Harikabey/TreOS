@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=TreOS İlk Kurulum
+Exec=/usr/bin/python3 /opt/tre-ai/first-boot-wizard.py
+Icon=/usr/share/icons/treos-logo.png
+Terminal=false
+OnlyShowIn=KDE;
